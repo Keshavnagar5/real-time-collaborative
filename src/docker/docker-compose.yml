@@ -1,0 +1,37 @@
+services:
+  api:
+    build:
+      context: ../..
+      dockerfile: src/docker/Dockerfile
+    ports:
+      - "5000:5000"
+    env_file:
+      - ../../.env
+    depends_on:
+      - mysql
+      - redis
+
+  worker:
+    build:
+      context: ../..
+      dockerfile: src/docker/Dockerfile
+    command: node src/modules/jobs/job.worker.js
+    env_file:
+      - ../../.env
+    depends_on:
+      - redis
+      - mysql
+
+  mysql:
+    image: mysql:8.0
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: workspace_db
+    ports:
+      - "3307:3306"
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
